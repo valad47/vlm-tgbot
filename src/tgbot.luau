@@ -100,7 +100,7 @@ end
 function tgbot.MethodFile(method_name: string, body: {any}, files)
     local ok, response = PostFile(method_name, body, files)
     if not ok or not response.ok then
-        print(`[{response.error_code}] Error: {response.description or response}`)
+       error(`[{response.error_code}] Error: {response.description or response}`)
     end
     return response.result
 end
