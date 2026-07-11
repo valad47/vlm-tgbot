@@ -95,6 +95,7 @@ end
 function tgbot._AsyncNoRet()
     local method = tgbot.Method
     tgbot.Method = function(a, b, c) task.truethread(function() method(a, b, c) end) end
+    tgbot.MethodWithRet = method
 end
 
 function tgbot.MethodFile(method_name: string, body: {any}, files)
