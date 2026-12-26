@@ -5,10 +5,6 @@ local io = require_shared("io")
 local color = require_shared("color")
 local signal = require_shared("signal")
 
-require_shared("tgserver")
-local tgclient = require_shared("tgclient")
-local tgbot_methods = require_shared("tgbot_methods")
-
 local tgbot = {}
 local events = {}
 
@@ -23,7 +19,6 @@ local bot_token
 local TG_API = "https://api.telegram.org"
 local callbacks = {}
 local all_callback
-local botname
 
 local function check()
     if not bot_token then
@@ -33,12 +28,6 @@ local function check()
     if(not bot_token) then
         error("Bot token was not providen, please use tgbot.SetToken() or fill in [.token] file to do so.")
     end
-end
-
-local function Get(method: string): string | boolean
-    check()
-
-return pcall(network.RequestGet, `{TG_API}/bot{bot_token}/{method}`, {"Content-Type: application/json"})
 end
 
 local function Post(method: string, data: {any}, headers: {}?): string | boolean
@@ -60,27 +49,6 @@ local function PostFile(method: string, data, files)
         return json.decode(body)
     end)
 end
-
-setmetatable(tgbot, {
-    __index = function(t, key)
-        local ret = rawget(tgbot, key)
-        if not ret then
-            local keys = tgbot_methods[key]
-            if not keys then return end
-            return function(...)
-                local args = {...}
-                if typeof(args[1]) == "table" then
-                    return tgbot.Method(key, args[1])
-                end
-                local key_map = {}
-                for i,v in keys do
-                    key_map[v] = args[i]
-                end
-                return tgbot.Method(key, key_map)
-            end
-        end
-    end
-})
 
 function tgbot.Method(method_name: string, body: {any}, headers)
     local ok, response = Post(method_name, body, headers)
@@ -146,7 +114,6 @@ function tgbot.StartLoop(): ()
        table.insert(list, {command = i, description = v.desc or i})
     end
     Post("setMyCommands", {commands = list})
-    tgclient.Init(bot_token, tgbot.BotName)
 
     local update_id = 0
     task.spawn(function()

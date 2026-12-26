@@ -15,7 +15,6 @@ return {
            "json",
            "task",
            "color",
-           "ipc",
            "signal"
        }
 }
